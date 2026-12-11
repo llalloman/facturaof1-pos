@@ -119,18 +119,19 @@ class SyncService {
   async descargarDatosServidor() {
     try {
       const config = usePOSStore.getState().config;
-      if (!config) return;
+      const electron = window.electron;
+      if (!config || !electron) return;
 
       // Descargar productos
       console.log('⬇️ Descargando productos...');
       const productos = await apiService.getProductos(config.empresa_id);
-      await window.electron.sync.actualizarCacheProductos(productos);
+      await electron.sync.actualizarCacheProductos(productos);
       console.log(`✅ ${productos.length} productos actualizados`);
 
       // Descargar clientes
       console.log('⬇️ Descargando clientes...');
       const clientes = await apiService.getClientes(config.empresa_id);
-      await window.electron.sync.actualizarCacheClientes(clientes);
+      await electron.sync.actualizarCacheClientes(clientes);
       console.log(`✅ ${clientes.length} clientes actualizados`);
     } catch (error) {
       console.error('❌ Error descargando datos del servidor:', error);

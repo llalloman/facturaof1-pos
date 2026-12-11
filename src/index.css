@@ -9,13 +9,13 @@
 .animate-slideIn { animation: slideIn 0.28s cubic-bezier(.22,1,.36,1) both; }
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Segoe UI Variable', 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
   
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color-scheme: light;
+  color: #10243a;
+  background-color: #f4f7fb;
   
   font-synthesis: none;
   text-rendering: optimizeLegibility;

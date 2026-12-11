@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, NavLink } from 'react-router-dom';
 import { usePOSStore } from './store/posStore';
 import { syncService } from './services/syncService';
 import POSScreen from './pages/POSScreen';
@@ -72,12 +72,12 @@ function App() {
 
   return (
     <>
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-[#f4f7fb]">
       {/* Barra de estado */}
-      <div className="bg-blue-600 text-white px-4 py-2 flex justify-between items-center">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#10243a] px-4 py-3 text-white">
         <div className="flex items-center gap-4">
-          <h1 className="text-lg font-bold">POS - Caja {config.caja_id}</h1>
-          <span className="text-sm opacity-90">Empresa ID: {config.empresa_id}</span>
+          <div><p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-300">FacturaOF1 · Punto de venta</p><h1 className="text-lg font-semibold">Caja {config.caja_id}</h1></div>
+          <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200">Empresa #{config.empresa_id}</span>
         </div>
         
         <div className="flex items-center gap-4">
@@ -119,6 +119,10 @@ function App() {
           </div>
         </div>
       </div>
+
+      <nav aria-label="Navegación del punto de venta" className="flex flex-wrap gap-2 border-b border-slate-200 bg-white px-4 py-2 text-sm font-medium">
+        {[{ to: '/', label: 'Nueva venta' }, { to: '/ventas', label: 'Historial' }, { to: '/config', label: 'Configuración' }].map((item) => <NavLink key={item.to} to={item.to} end className={({ isActive }) => `rounded-lg px-3 py-2 transition ${isActive ? 'bg-blue-50 text-blue-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}>{item.label}</NavLink>)}
+      </nav>
 
       {/* Rutas */}
       <Routes>

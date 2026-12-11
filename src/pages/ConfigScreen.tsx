@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { usePOSStore } from '../store/posStore';
-import { ConfigPOS } from '../types';
+import type { ConfigPOS } from '../types';
 import { toast } from '../store/toastStore';
 import { apiService } from '../services/apiService';
 
 export default function ConfigScreen() {
   const setConfig = usePOSStore((state) => state.setConfig);
+  const currentConfig = usePOSStore((state) => state.config);
   
-  const [formData, setFormData] = useState<ConfigPOS>({
+  const [formData, setFormData] = useState<ConfigPOS>(() => currentConfig ?? {
     empresa_id: 0,
     caja_id: 0,
     usuario_id: 0,
@@ -38,6 +39,7 @@ export default function ConfigScreen() {
       localStorage.setItem('pos_config', JSON.stringify(formData));
     }
     setConfig(formData);
+    apiService.setBaseURL(formData.servidor_url);
     apiService.setEmpresaId(formData.empresa_id);
     toast.success('Configuración guardada correctamente');
   };
@@ -55,138 +57,50 @@ export default function ConfigScreen() {
     }));
   };
 
+  const idFields = [
+    { name: 'empresa_id', label: 'Empresa', required: true },
+    { name: 'caja_id', label: 'Caja', required: true },
+    { name: 'usuario_id', label: 'Usuario', required: true },
+    { name: 'bodega_id', label: 'Bodega', required: true },
+    { name: 'establecimiento_id', label: 'Establecimiento', required: false },
+    { name: 'punto_emision_id', label: 'Punto de emisión', required: false },
+  ] as const;
+
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
-        <h1 className="text-2xl font-bold text-gray-800 mb-6 text-center">
-          Configuración del POS
-        </h1>
+    <main className="min-h-screen bg-[#f4f7fb] px-4 py-8 text-slate-900 sm:py-12">
+      <div className="mx-auto max-w-3xl">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">FacturaOF1 · Punto de venta</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Configuración de caja</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Ingresa los identificadores asignados a esta caja. Los datos fiscales se configuran juntos cuando se emiten comprobantes desde el POS.</p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              ID Empresa
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <h2 className="text-lg font-semibold">Caja y emisión</h2>
+            <p className="mt-1 text-sm text-slate-500">Los cuatro primeros identificadores son obligatorios.</p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {idFields.map((field) => (
+                <div key={field.name}>
+                  <label htmlFor={field.name} className="mb-1.5 block text-sm font-medium text-slate-700">ID de {field.label}{field.required ? ' *' : ' (opcional)'}</label>
+                  <input id={field.name} type="number" name={field.name} value={formData[field.name] ?? ''} onChange={handleChange} required={field.required} min="1" className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100" />
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <h2 className="text-lg font-semibold">Conexión</h2>
+            <p className="mt-1 text-sm text-slate-500">La URL debe apuntar al servidor de FacturaOF1 asignado a esta instalación.</p>
+            <label htmlFor="servidor_url" className="mb-1.5 mt-5 block text-sm font-medium text-slate-700">URL del servidor</label>
+            <input id="servidor_url" type="url" name="servidor_url" value={formData.servidor_url} onChange={handleChange} placeholder="https://..." required className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100" />
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4">
+              <input type="checkbox" name="modo_offline" checked={formData.modo_offline} onChange={handleChange} className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600" />
+              <span><span className="block text-sm font-semibold text-slate-800">Iniciar en modo offline</span><span className="mt-1 block text-xs leading-5 text-slate-500">Las ventas se guardarán localmente para sincronizarlas cuando vuelva la conexión.</span></span>
             </label>
-            <input
-              type="number"
-              name="empresa_id"
-              value={formData.empresa_id}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              required
-              min="1"
-            />
-          </div>
+          </section>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              ID Caja
-            </label>
-            <input
-              type="number"
-              name="caja_id"
-              value={formData.caja_id}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              required
-              min="1"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              ID Usuario
-            </label>
-            <input
-              type="number"
-              name="usuario_id"
-              value={formData.usuario_id}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              required
-              min="1"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              ID Bodega
-            </label>
-            <input
-              type="number"
-              name="bodega_id"
-              value={formData.bodega_id}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              required
-              min="1"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              ID Establecimiento (opcional)
-            </label>
-            <input
-              type="number"
-              name="establecimiento_id"
-              value={formData.establecimiento_id ?? ''}
-              onChange={handleChange}
-              min="1"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              ID Punto de emisión (opcional)
-            </label>
-            <input
-              type="number"
-              name="punto_emision_id"
-              value={formData.punto_emision_id ?? ''}
-              onChange={handleChange}
-              min="1"
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              URL del Servidor
-            </label>
-            <input
-              type="url"
-              name="servidor_url"
-              value={formData.servidor_url}
-              onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="http://localhost:8000"
-              required
-            />
-          </div>
-
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              name="modo_offline"
-              checked={formData.modo_offline}
-              onChange={handleChange}
-              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-            />
-            <label className="ml-2 text-sm font-medium text-gray-700">
-              Iniciar en modo offline
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-          >
-            Guardar Configuración
-          </button>
+          <div className="flex justify-end"><button type="submit" className="w-full rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:w-auto">Guardar configuración</button></div>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { usePOSStore } from '../store/posStore';
-import { Producto } from '../types';
 import ProductList from '../components/ProductList';
 import Cart from '../components/Cart';
 import PaymentModal from '../components/PaymentModal';
@@ -119,7 +118,12 @@ export default function POSScreen() {
 
     try {
       // Buscar producto por código
-      const result = await window.electron.productos.buscarPorCodigo({
+      const buscarPorCodigo = window.electron?.productos.buscarPorCodigo;
+      if (!buscarPorCodigo) {
+        toast.warning('El escáner de códigos está disponible en la aplicación de escritorio. Usa la lista de productos.');
+        return;
+      }
+      const result = await buscarPorCodigo({
         codigo: codigoBarras,
         empresaId: config?.empresa_id,
       });
@@ -153,24 +157,26 @@ export default function POSScreen() {
   };
 
   return (
-    <div className="h-[calc(100vh-48px)] flex relative pb-6">
+    <div className="relative flex min-h-[calc(100vh-150px)] flex-col lg:h-[calc(100vh-150px)] lg:min-h-0 lg:flex-row lg:pb-8">
       {/* Panel izquierdo - Búsqueda y productos */}
-      <div className="flex-1 flex flex-col p-4 space-y-4">
+      <div className="flex min-h-[420px] min-w-0 flex-1 flex-col space-y-4 p-4 lg:min-h-0">
         {/* Búsqueda por código de barras */}
-        <form onSubmit={handleCodigoBarras} className="bg-white rounded-lg shadow p-4">
-          <div className="flex gap-2">
+        <form onSubmit={handleCodigoBarras} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <label htmlFor="codigo-barras" className="mb-2 block text-sm font-semibold text-slate-700">Buscar producto por código</label>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
+              id="codigo-barras"
               ref={inputRef}
               type="text"
               value={codigoBarras}
               onChange={(e) => setCodigoBarras(e.target.value)}
               placeholder="Escanea o ingresa código de barras..."
-              className="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
               autoFocus
             />
             <button
               type="submit"
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+              className="rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-800"
             >
               Buscar
             </button>
@@ -178,13 +184,13 @@ export default function POSScreen() {
         </form>
 
         {/* Lista de productos */}
-        <div className="flex-1 bg-white rounded-lg shadow overflow-hidden">
+        <div className="min-h-[300px] flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <ProductList />
         </div>
       </div>
 
       {/* Panel derecho - Carrito y totales */}
-      <div className="w-[400px] bg-white shadow-lg flex flex-col">
+      <div className="flex min-h-[360px] w-full flex-col border-t border-slate-200 bg-white shadow-sm lg:min-h-0 lg:w-[400px] lg:border-l lg:border-t-0">
         {/* Cliente seleccionado */}
         <div className="p-4 border-b border-gray-200">
           <div className="flex items-center justify-between mb-2">
@@ -207,7 +213,7 @@ export default function POSScreen() {
         </div>
 
         {/* Carrito */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="min-h-[180px] flex-1 overflow-y-auto">
           <Cart />
         </div>
 
@@ -216,15 +222,15 @@ export default function POSScreen() {
           <button
             onClick={handleFinalizarVenta}
             disabled={items.length === 0}
-            className="w-full bg-green-600 text-white py-4 px-6 rounded-lg font-bold text-lg hover:bg-green-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+            className="w-full rounded-xl bg-emerald-700 px-6 py-4 text-lg font-bold text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            💳 Cobrar (F2)
+            Cobrar <span className="hidden sm:inline">(F2)</span>
           </button>
         </div>
       </div>
 
       {/* Barra de atajos de teclado */}
-      <div className="absolute bottom-0 left-0 right-0 bg-gray-800 text-gray-300 text-xs px-4 py-1 flex gap-4">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 bg-[#10243a] px-4 py-2 text-xs text-slate-200 lg:absolute lg:bottom-0 lg:left-0 lg:right-0">
         <span><kbd className="bg-gray-700 px-1 rounded">F1</kbd> Buscar</span>
         <span><kbd className="bg-gray-700 px-1 rounded">F2</kbd> Cobrar</span>
         <span><kbd className="bg-gray-700 px-1 rounded">F4</kbd> Cliente</span>

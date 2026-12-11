@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { usePOSStore } from '../store/posStore';
 import { apiService } from '../services/apiService';
 import { PagoVenta, Venta } from '../types';
