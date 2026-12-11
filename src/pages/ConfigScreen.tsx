@@ -98,7 +98,7 @@ export default function ConfigScreen() {
             </label>
           </section>
 
-          <div className="flex justify-end"><button type="submit" className="w-full rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:w-auto">Guardar configuración</button></div>
+          <div className="sticky bottom-0 z-10 flex justify-end border-t border-slate-200 bg-[#f4f7fb]/95 py-3 backdrop-blur"><button type="submit" className="w-full rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 sm:w-auto">Guardar configuración</button></div>
         </form>
       </div>
     </main>
